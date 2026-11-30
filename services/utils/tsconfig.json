@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "module": "nodenext",
+    "esModuleInterop": true,
+    "strict": true,
+    "target": "es2022",
+     "forceConsistentCasingInFileNames": true,
+     "skipLibCheck": true
+   
+  }
+}
