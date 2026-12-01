@@ -1,9 +1,11 @@
 import express, { NextFunction, Request, Response } from "express";
 import authRoutes from "./routes/auth.js";
+import { connectKafka } from "./producer.js";
 
 const app = express();
 
 app.use(express.json());
+connectKafka()
 app.use("/api/auth", authRoutes);
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

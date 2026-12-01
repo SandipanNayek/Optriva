@@ -3,7 +3,9 @@ import express from "express";
 import cors from "cors";
 import { v2 as cloudinary } from "cloudinary";
 import routes from "./routes.js";
+import { startSendMailConsumer } from "./consumer.js";
 
+startSendMailConsumer()
 cloudinary.config({
   cloud_name: process.env.CLOUD_NAME,
   api_key: process.env.API_KEY,
