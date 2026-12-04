@@ -7,6 +7,7 @@ import { TryCatch } from "../utils/TryCatch.js";
 import jwt from "jsonwebtoken"
 import { forgotPasswordTemplate } from "../templete.js";
 import { publishToTopic } from "../producer.js";
+import { redisClient } from "../index.js";
 
 export const registeredUser = TryCatch(async (req, res) => {
   const { name, email, password, phoneNumber, bio } = req.body;
@@ -152,16 +153,38 @@ export const forgotPassword = TryCatch(async(req , res , next) => {
 
   const resetLink = `${process.env.Frontend_url}/reset/${resetToken}`
 
+  await redisClient.set(`forgot:${email}` , resetToken , {
+    EX: 900
+  })
+
   const message = {
     to:email,
     subject: "Reset Your Password - Optriva",
     html:forgotPasswordTemplate(resetLink)
   }
 
-  publishToTopic("send-mail" , message);
+  publishToTopic("send-mail" , message).catch((error) => {
+    console.error("failed to send message" , error)
+  })
 
   return res.json({
         message: "If that email exists , we have sent a reset link",
     })
 
+})
+
+export const resetPassword = TryCatch(async(req , res, next) => {
+   const {token} = req.params
+   const {password} = req.body
+
+   if (typeof token !== "string") {
+        throw new ErrorHandler(400, "Invalid token");
+    }
+
+   let decoded: any
+   try {
+    decoded = jwt.verify(token , process.env.JWT_SEC as string)
+   } catch (error) {
+    throw new ErrorHandler(400 , "Invalid or expired token")
+   }
 })

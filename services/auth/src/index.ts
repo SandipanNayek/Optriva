@@ -1,6 +1,16 @@
 import "dotenv/config";
 import app from "./app.js";
 import { sql } from "./utils/db.js";
+import {createClient} from 'redis'
+
+export const redisClient = createClient({
+  url:process.env.Redis_url
+})
+
+redisClient
+.connect()
+.then(() => console.log("connceted to redis"))
+.catch(console.error)
 
 const PORT = Number(process.env.PORT) || 5000;
 
