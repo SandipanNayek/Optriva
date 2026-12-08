@@ -185,6 +185,31 @@ export const resetPassword = TryCatch(async(req , res, next) => {
    try {
     decoded = jwt.verify(token , process.env.JWT_SEC as string)
    } catch (error) {
-    throw new ErrorHandler(400 , "Invalid or expired token")
+    throw new ErrorHandler(400 , " expired token")
    }
-})
+
+   if(decoded.type != "reset"){
+       throw new ErrorHandler(400 , "Invalid  token")
+   }
+   const email= decoded.email
+   const storedToken = await redisClient.get(`forgot:${email}`);
+   if(!storedToken || storedToken !== token){
+      throw new ErrorHandler(400 , " expired token")
+   }
+
+   const users = await sql`SELECT user_id FROM users WHERE email = ${email}`;
+
+  if (users.length === 0) {
+    throw new ErrorHandler(404, "User not found");
+  }
+
+  const user = users[0];
+
+  const hashPassword = await bcrypt.hash(password, 10);
+
+  await sql`UPDATE users SET password = ${hashPassword} WHERE user_id = ${user.user_id}`;
+
+  await redisClient.del(`forgot:${email}`);
+
+  res.json({ message: "Password changed successfully" });
+});
