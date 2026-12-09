@@ -11,7 +11,7 @@ import { redisClient } from "../index.js";
 
 export const registeredUser = TryCatch(async (req, res) => {
   const { name, email, password, phoneNumber, bio } = req.body;
-  const role = req.body.role?.trim();
+  const role = req.body.role?.trim()
 
   if (!name || !email || !password || !phoneNumber || !role) {
     throw new ErrorHandler(400, "Please fill all details");
